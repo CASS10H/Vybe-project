@@ -61,6 +61,12 @@
     <a class="botao" href="https://github.com/CASS10H/Vybe-project/releases/latest">Baixar o VYBE</a>
   </section>
 
+  <section id="confirmado" hidden>
+    <h2>E-mail confirmado</h2>
+    <p>Sua conta do VYBE está pronta. Abra o app e entre com o seu e-mail e senha.</p>
+    <a class="botao principal" href="https://github.com/CASS10H/Vybe-project/releases/latest">Baixar o VYBE</a>
+  </section>
+
   <section id="inicio" hidden>
     <h2>VYBE</h2>
     <p>Música, playlists e a área social do VYBE.</p>
@@ -74,16 +80,22 @@
   var completo = location.href;
 
   function mostrar(id) {
-    ['recuperacao', 'erro', 'inicio'].forEach(function (outro) {
+    ['recuperacao', 'erro', 'inicio', 'confirmado'].forEach(function (outro) {
       document.getElementById(outro).hidden = outro !== id;
     });
   }
 
   var falha = dados.get('error') || dados.get('error_description');
-  var temSessao = !!dados.get('access_token') && (dados.get('type') || 'recovery') === 'recovery';
+  var tipo = dados.get('type') || 'recovery';
+  var temSessao = !!dados.get('access_token') && tipo === 'recovery';
   var temToken = !!(dados.get('token') || dados.get('token_hash'));
 
   if (falha) { mostrar('erro'); return; }
+
+  if (dados.get('access_token') && (tipo === 'signup' || tipo === 'email_change' || tipo === 'magiclink')) {
+    mostrar('confirmado');
+    return;
+  }
 
   if (temSessao || temToken) {
     document.getElementById('link').value = completo;
