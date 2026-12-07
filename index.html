@@ -28,6 +28,7 @@
                     font:700 16px/1 system-ui, sans-serif; text-align:center; text-decoration:none; cursor:pointer; }
   button { background:var(--verde); color:#04140a; }
   a.botao { background:transparent; color:var(--texto); border:1px solid var(--linha); }
+  a.botao.principal { background:var(--verde); color:#04140a; border:0; }
   .aviso { margin-top:14px; padding:12px 14px; border-radius:12px; background:#2a1f0b; border:1px solid #6b4d12; color:#f5d68a; font-size:14px; }
   .ok { margin-top:14px; font-size:14px; color:var(--verde); min-height:20px; }
   ul { margin:0 0 14px; padding-left:20px; color:var(--fraco); }
@@ -47,11 +48,11 @@
       <li>Na tela de entrar, toque em <b>Esqueci minha senha</b>.</li>
       <li>Cole o link abaixo e defina a senha nova.</li>
     </ul>
-    <label for="link">Seu link de recuperação</label>
+    <a class="botao principal" id="abrir" href="vybe://recuperacao">Abrir no VYBE</a>
+    <label for="link">Se o app não abrir, copie o link</label>
     <textarea id="link" readonly spellcheck="false"></textarea>
     <button type="button" id="copiar">Copiar link</button>
     <p class="ok" id="aviso" role="status" aria-live="polite"></p>
-    <a class="botao" href="https://github.com/CASS10H/Vybe-project/releases/latest">Baixar o VYBE</a>
   </section>
 
   <section id="erro" hidden>
@@ -86,6 +87,7 @@
 
   if (temSessao || temToken) {
     document.getElementById('link').value = completo;
+    document.getElementById('abrir').href = 'vybe://recuperacao?link=' + encodeURIComponent(completo);
     mostrar('recuperacao');
     var botao = document.getElementById('copiar');
     var aviso = document.getElementById('aviso');
