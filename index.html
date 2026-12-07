@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VYBE</title>
+<meta name="theme-color" content="#0b0b0d">
+<style>
+  :root { color-scheme: dark; --verde:#22e06a; --fundo:#0b0b0d; --card:#141417; --linha:#26262b; --texto:#f2f3f5; --fraco:#9aa0a8; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+         background:radial-gradient(120% 80% at 50% -10%, #123a25 0%, var(--fundo) 55%);
+         color:var(--texto); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width:100%; max-width:460px; background:var(--card); border:1px solid var(--linha); border-radius:22px; padding:26px 22px 24px; }
+  .marca { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .marca i { width:38px; height:38px; border-radius:11px; background:var(--verde); display:block; position:relative; }
+  .marca i::before, .marca i::after { content:""; position:absolute; background:#08120c; border-radius:2px; bottom:9px; }
+  .marca i::before { left:9px; width:5px; height:9px; box-shadow:8px 0 0 #08120c, 16px 0 0 #08120c; }
+  .marca i::after { left:9px; width:5px; height:5px; bottom:20px; box-shadow:8px 0 0 #08120c; }
+  h1 { font-size:22px; margin:0; letter-spacing:.02em; }
+  h2 { font-size:18px; margin:0 0 8px; }
+  p { margin:0 0 14px; color:var(--fraco); }
+  p.forte { color:var(--texto); }
+  label { display:block; font-size:13px; font-weight:700; margin:18px 0 6px; }
+  textarea { width:100%; min-height:96px; resize:vertical; padding:12px; border-radius:12px; border:1px solid var(--linha);
+             background:#0e0e11; color:var(--texto); font:13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; word-break:break-all; }
+  button, a.botao { display:block; width:100%; margin-top:12px; padding:15px 18px; border-radius:999px; border:0;
+                    font:700 16px/1 system-ui, sans-serif; text-align:center; text-decoration:none; cursor:pointer; }
+  button { background:var(--verde); color:#04140a; }
+  a.botao { background:transparent; color:var(--texto); border:1px solid var(--linha); }
+  .aviso { margin-top:14px; padding:12px 14px; border-radius:12px; background:#2a1f0b; border:1px solid #6b4d12; color:#f5d68a; font-size:14px; }
+  .ok { margin-top:14px; font-size:14px; color:var(--verde); min-height:20px; }
+  ul { margin:0 0 14px; padding-left:20px; color:var(--fraco); }
+  li { margin-bottom:6px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><i aria-hidden="true"></i><h1>VYBE</h1></div>
+
+  <section id="recuperacao" hidden>
+    <h2>Redefinir a senha</h2>
+    <p class="forte">O link do e-mail funciona dentro do app VYBE.</p>
+    <ul>
+      <li>Abra o VYBE no celular.</li>
+      <li>Na tela de entrar, toque em <b>Esqueci minha senha</b>.</li>
+      <li>Cole o link abaixo e defina a senha nova.</li>
+    </ul>
+    <label for="link">Seu link de recuperação</label>
+    <textarea id="link" readonly spellcheck="false"></textarea>
+    <button type="button" id="copiar">Copiar link</button>
+    <p class="ok" id="aviso" role="status" aria-live="polite"></p>
+    <a class="botao" href="https://github.com/CASS10H/Vybe-project/releases/latest">Baixar o VYBE</a>
+  </section>
+
+  <section id="erro" hidden>
+    <h2>Este link não vale mais</h2>
+    <p>Ele expirou ou já foi usado. Abra o VYBE, toque em <b>Esqueci minha senha</b> e peça um novo e-mail.</p>
+    <a class="botao" href="https://github.com/CASS10H/Vybe-project/releases/latest">Baixar o VYBE</a>
+  </section>
+
+  <section id="inicio" hidden>
+    <h2>VYBE</h2>
+    <p>Música, playlists e a área social do VYBE.</p>
+    <a class="botao" href="https://github.com/CASS10H/Vybe-project/releases/latest">Baixar o app</a>
+  </section>
+</main>
+<script>
+(function () {
+  var bruto = location.hash.slice(1) || location.search.slice(1);
+  var dados = new URLSearchParams(bruto);
+  var completo = location.href;
+
+  function mostrar(id) {
+    ['recuperacao', 'erro', 'inicio'].forEach(function (outro) {
+      document.getElementById(outro).hidden = outro !== id;
+    });
+  }
+
+  var falha = dados.get('error') || dados.get('error_description');
+  var temSessao = !!dados.get('access_token') && (dados.get('type') || 'recovery') === 'recovery';
+  var temToken = !!(dados.get('token') || dados.get('token_hash'));
+
+  if (falha) { mostrar('erro'); return; }
+
+  if (temSessao || temToken) {
+    document.getElementById('link').value = completo;
+    mostrar('recuperacao');
+    var botao = document.getElementById('copiar');
+    var aviso = document.getElementById('aviso');
+    botao.addEventListener('click', function () {
+      var campo = document.getElementById('link');
+      var feito = function () { aviso.textContent = 'Copiado. Cole no VYBE em Esqueci minha senha.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(campo.value).then(feito, selecionar);
+      } else { selecionar(); }
+      function selecionar() {
+        campo.focus(); campo.select();
+        try { document.execCommand('copy'); feito(); }
+        catch (e) { aviso.textContent = 'Selecione o texto acima e copie.'; }
+      }
+    });
+    return;
+  }
+
+  if (dados.get('code')) {
+    // Fluxo PKCE: o código só vale com o verificador guardado no navegador que pediu o e-mail.
+    document.getElementById('erro').querySelector('p').textContent =
+      'Este link foi gerado para o navegador. Peça um novo e-mail e abra o link direto no VYBE, ' +
+      'ou use o código de 6 dígitos na tela Esqueci minha senha.';
+    mostrar('erro');
+    return;
+  }
+
+  mostrar('inicio');
+})();
+</script>
+</body>
+</html>

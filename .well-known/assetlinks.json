@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.botmusica.app",
+      "sha256_cert_fingerprints": [
+        "68:AE:52:98:2B:E0:CD:07:B7:6D:28:6D:45:34:02:FB:D7:A5:2E:62:77:21:65:8A:83:3C:7D:38:10:E5:67:6C"
+      ]
+    }
+  }
+]
